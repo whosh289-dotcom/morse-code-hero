@@ -1,12 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  DASH_THRESHOLD,
-  LETTER_GAP,
-  REVERSE_MORSE,
-  WORD_GAP,
-  playMorse,
-} from "@/lib/morse";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { REVERSE_MORSE, playMorse } from "@/lib/morse";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -30,17 +24,32 @@ export const Route = createFileRoute("/")({
 
 function Home() {
   const [pressed, setPressed] = useState(false);
-  const [currentSymbol, setCurrentSymbol] = useState(""); // dots/dashes for in-progress letter
-  const [morse, setMorse] = useState(""); // full morse string
-  const [text, setText] = useState(""); // decoded text
+  const [currentSymbol, setCurrentSymbol] = useState("");
+  const [morse, setMorse] = useState("");
+  const [text, setText] = useState("");
   const [audioOn, setAudioOn] = useState(true);
+  const [wpm, setWpm] = useState(8); // slower default so beginners can react
+
+  // Timing derived from WPM. unit(ms) = 1200 / wpm.
+  const timings = useMemo(() => {
+    const unit = 1200 / wpm;
+    return {
+      unit,
+      dashThreshold: unit * 2,
+      letterGap: unit * 3,
+      wordGap: unit * 7,
+    };
+  }, [wpm]);
+  const timingsRef = useRef(timings);
+  timingsRef.current = timings;
 
   const pressStart = useRef<number | null>(null);
-  const releaseTime = useRef<number | null>(null);
   const letterTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const wordTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const symbolRef = useRef(""); // mirror of currentSymbol for timeouts
+  const symbolRef = useRef("");
   const audioRef = useRef<{ stop: () => void } | null>(null);
+  const audioOnRef = useRef(audioOn);
+  audioOnRef.current = audioOn;
 
   const commitLetter = useCallback(() => {
     const sym = symbolRef.current;
@@ -54,7 +63,7 @@ function Home() {
 
   const commitWord = useCallback(() => {
     setText((t) => (t.endsWith(" ") || t === "" ? t : t + " "));
-    setMorse((m) => (m ? m + " / " : m));
+    setMorse((m) => (m && !m.endsWith("/ ") ? m + " / " : m));
   }, []);
 
   const startPress = useCallback(() => {
@@ -63,54 +72,52 @@ function Home() {
     if (wordTimer.current) clearTimeout(wordTimer.current);
     pressStart.current = performance.now();
     setPressed(true);
-    if (audioOn) {
+    if (audioOnRef.current) {
       audioRef.current?.stop();
-      // Play a continuous tone using a short segment; simpler: skip live tone
-      const AC = window.AudioContext || (window as any).webkitAudioContext;
-      const ctx = new AC();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.frequency.value = 600;
-      osc.type = "sine";
-      gain.gain.value = 0.25;
-      osc.connect(gain).connect(ctx.destination);
-      osc.start();
-      audioRef.current = {
-        stop: () => {
-          try {
-            gain.gain.setValueAtTime(0, ctx.currentTime);
-            osc.stop();
-            ctx.close();
-          } catch {}
-        },
-      };
+      try {
+        const AC =
+          window.AudioContext || (window as any).webkitAudioContext;
+        const ctx = new AC();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.frequency.value = 600;
+        osc.type = "sine";
+        gain.gain.value = 0.25;
+        osc.connect(gain).connect(ctx.destination);
+        osc.start();
+        audioRef.current = {
+          stop: () => {
+            try {
+              gain.gain.setValueAtTime(0, ctx.currentTime);
+              osc.stop();
+              ctx.close();
+            } catch {}
+          },
+        };
+      } catch {}
     }
-  }, [audioOn]);
+  }, []);
 
   const endPress = useCallback(() => {
     if (pressStart.current === null) return;
     const dur = performance.now() - pressStart.current;
     pressStart.current = null;
-    releaseTime.current = performance.now();
     setPressed(false);
     audioRef.current?.stop();
     audioRef.current = null;
 
-    const symbol = dur >= DASH_THRESHOLD ? "-" : ".";
+    const { dashThreshold, letterGap, wordGap } = timingsRef.current;
+    const symbol = dur >= dashThreshold ? "-" : ".";
     symbolRef.current += symbol;
     setCurrentSymbol(symbolRef.current);
 
-    letterTimer.current = setTimeout(() => {
-      commitLetter();
-    }, LETTER_GAP);
-    wordTimer.current = setTimeout(() => {
-      commitWord();
-    }, WORD_GAP);
+    letterTimer.current = setTimeout(() => commitLetter(), letterGap);
+    wordTimer.current = setTimeout(() => commitWord(), wordGap);
   }, [commitLetter, commitWord]);
 
   useEffect(() => {
     const isKey = (e: KeyboardEvent) =>
-      e.code === "Space" || e.key === " " || e.key === "." || e.key === "Enter";
+      e.code === "Space" || e.key === "." || e.key === "Enter";
     const kd = (e: KeyboardEvent) => {
       if (!isKey(e) || e.repeat) return;
       const target = e.target as HTMLElement | null;
@@ -152,7 +159,7 @@ function Home() {
 
   const replay = async () => {
     if (!morse) return;
-    const p = playMorse(morse);
+    const p = playMorse(morse, { unit: timings.unit });
     audioRef.current = p;
     await p.done;
   };
@@ -170,10 +177,34 @@ function Home() {
             <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-xs">
               Space
             </kbd>{" "}
-            — short tap = dot, long hold = dash. Pause 3 units for a new
-            letter, 7 units for a new word.
+            — short tap = dot, long hold = dash. Pause for letter/word breaks.
           </p>
         </header>
+
+        <div className="mb-6 rounded-lg border border-border bg-card p-4">
+          <div className="flex flex-wrap items-center gap-4">
+            <label className="text-xs uppercase tracking-wider text-muted-foreground">
+              Speed
+            </label>
+            <input
+              type="range"
+              min={3}
+              max={25}
+              value={wpm}
+              onChange={(e) => setWpm(Number(e.target.value))}
+              className="flex-1 min-w-[160px]"
+            />
+            <span className="font-mono text-sm tabular-nums">
+              {wpm} WPM
+            </span>
+            <span className="hidden text-xs text-muted-foreground sm:inline">
+              dot {Math.round(timings.unit)}ms · dash ≥{" "}
+              {Math.round(timings.dashThreshold)}ms · letter{" "}
+              {Math.round(timings.letterGap)}ms · word{" "}
+              {Math.round(timings.wordGap)}ms
+            </span>
+          </div>
+        </div>
 
         <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
           <div className="mb-4 flex items-center justify-between">
@@ -217,7 +248,9 @@ function Home() {
           </div>
 
           <div className="mt-4 min-h-[48px] break-all rounded bg-muted p-3 font-mono text-sm text-muted-foreground">
-            {morse || <span className="opacity-50">morse code appears here…</span>}
+            {morse || (
+              <span className="opacity-50">morse code appears here…</span>
+            )}
             {currentSymbol && (
               <span className="text-foreground"> {currentSymbol}</span>
             )}
