@@ -54,11 +54,12 @@ function Home() {
   const commitLetter = useCallback(() => {
     const sym = symbolRef.current;
     if (!sym) return;
-    const letter = REVERSE_MORSE[sym] ?? "?";
-    setText((t) => t + letter);
-    setMorse((m) => (m ? m + " " + sym : sym));
     symbolRef.current = "";
     setCurrentSymbol("");
+    const letter = REVERSE_MORSE[sym];
+    if (!letter) return; // skip unknown sequences instead of inserting "?"
+    setText((t) => t + letter);
+    setMorse((m) => (m ? m + " " + sym : sym));
   }, []);
 
   const commitWord = useCallback(() => {
@@ -214,9 +215,20 @@ function Home() {
             <div className="flex gap-2">
               <button
                 onClick={() => setAudioOn((v) => !v)}
-                className="rounded border border-border bg-background px-3 py-1 text-xs hover:bg-accent"
+                role="switch"
+                aria-checked={audioOn}
+                className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs transition ${
+                  audioOn
+                    ? "border-primary bg-primary/20 text-foreground"
+                    : "border-border bg-background text-muted-foreground"
+                }`}
               >
-                Sound: {audioOn ? "On" : "Off"}
+                <span
+                  className={`inline-block h-2 w-2 rounded-full ${
+                    audioOn ? "bg-primary" : "bg-muted-foreground"
+                  }`}
+                />
+                {audioOn ? "🔊 Sound on" : "🔇 Sound off"}
               </button>
               <button
                 onClick={replay}
