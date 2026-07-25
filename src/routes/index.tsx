@@ -36,8 +36,8 @@ function Home() {
     return {
       unit,
       dashThreshold: unit * 2,
-      letterGap: unit * 3,
-      wordGap: unit * 7,
+      letterGap: unit * 4, // a bit more forgiving than the 3-unit standard
+      wordGap: unit * 12, // give plenty of time before auto-inserting a space
     };
   }, [wpm]);
   const timingsRef = useRef(timings);
