@@ -103,7 +103,7 @@ export const App: React.FC = () => {
             <span>Cloudflare Edge Ready</span>
           </div>
           <div className="text-[11px] opacity-75">
-            Crafted for amateur radio operators, learners & telegraph enthusiasts.
+            Crafted for amateur radio operators, learners & Morse enthusiasts.
           </div>
         </div>
       </footer>

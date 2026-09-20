@@ -9,7 +9,7 @@
 ## ✨ Features
 
 ### 1. 🎛️ Dual-Mode Morse Typer
-- **Straight Key**: Tap / hold the physical telegraph key or keyboard (`Space` / `Enter`). Short press = Dit (`.`), long press = Dah (`-`).
+- **Straight Key**: Tap / hold the physical straight key or keyboard (`Space` / `Enter`). Short press = Dit (`.`), long press = Dah (`-`).
 - **Iambic Paddle**: Dedicated Dit (`[`) and Dah (`]`) paddles for authentic amateur radio CW practice.
 - **Real-time Oscilloscope**: Live audio waveform display and Morse stream ribbon.
 - **Live Text Decoding**: Auto-detects letters and words with configurable WPM speed (3–35 WPM).
@@ -33,7 +33,7 @@
 
 ### 5. 🎨 Retro & Modern Themes
 - **Classic Dark**: Deep midnight navy.
-- **Vintage Amber CRT**: Authentic telegraph phosphor amber glow.
+- **Vintage Amber CRT**: Authentic phosphor amber glow.
 - **Matrix Cyberpunk**: Terminal neon green.
 - **Clean Light**: High-contrast daylight theme.
 

@@ -444,14 +444,14 @@ export const Typer: React.FC<TyperProps> = ({
             onContextMenu={(e) => e.preventDefault()}
             className={`group relative flex h-40 w-40 select-none flex-col items-center justify-center rounded-full border-4 font-mono transition-all duration-75 active:scale-95 ${
               isPressed
-                ? "border-primary bg-primary text-primary-foreground shadow-lg telegraph-active"
+                ? "border-primary bg-primary text-primary-foreground shadow-lg key-active"
                 : "border-border bg-card text-foreground shadow-md hover:border-primary/50 hover:bg-accent"
             }`}
             style={{ touchAction: "none" }}
           >
             <Radio className={`h-8 w-8 mb-1 ${isPressed ? "scale-110 text-primary-foreground" : "text-primary"}`} />
             <span className="text-base font-bold tracking-wider">
-              {isPressed ? "KEY DOWN" : "TELEGRAPH"}
+              {isPressed ? "KEY DOWN" : "STRAIGHT KEY"}
             </span>
             <span className="text-[10px] opacity-75">
               {isPressed ? "TRANSMITTING" : "TAP / HOLD"}
