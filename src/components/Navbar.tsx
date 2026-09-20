@@ -65,9 +65,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               <span className="font-mono text-sm font-bold tracking-wider text-foreground">
                 MORSE CODE HERO
               </span>
-              <span className="inline-flex items-center rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
-                CF READY
-              </span>
             </div>
             <p className="font-mono text-[10px] text-muted-foreground">
               ·−·· ·−· · ·−· ·−

@@ -97,10 +97,8 @@ export const App: React.FC = () => {
       {/* Footer */}
       <footer className="border-t border-border bg-card/60 py-6 text-center text-xs text-muted-foreground">
         <div className="mx-auto max-w-4xl px-4 flex flex-col sm:flex-row items-center justify-between gap-3 font-mono">
-          <div className="flex items-center gap-2">
-            <span>·−·· MORSE HERO</span>
-            <span>·</span>
-            <span>Cloudflare Edge Ready</span>
+          <div className="flex items-center gap-2 font-bold text-foreground">
+            <span>·−·· MORSE CODE HERO</span>
           </div>
           <div className="text-[11px] opacity-75">
             Crafted for amateur radio operators, learners & Morse enthusiasts.
